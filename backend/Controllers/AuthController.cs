@@ -19,12 +19,12 @@ public class AuthController : ControllerBase
 {
     private readonly AppDBContext _context;
     private readonly IConfiguration _configuration;
-    private readonly IWebHostEnvironment _environment;
-    public AuthController(AppDBContext context, IConfiguration configuration, IWebHostEnvironment environment)
+    private readonly FileStorageService _storage;
+    public AuthController(AppDBContext context, IConfiguration configuration, FileStorageService storage)
     {
         _context = context;
         _configuration = configuration;
-        _environment = environment;
+        _storage = storage;
     }
 
     #region Methods
@@ -207,7 +207,7 @@ public class AuthController : ControllerBase
 
             var emailPrefix = email.Split('@')[0];
 
-            var baseUsername = new string( emailPrefix.Where(c => char.IsAsciiLetterOrDigit(c) || c == '_' || c == '.').Take(35).ToArray());
+            var baseUsername = new string(emailPrefix.Where(c => char.IsAsciiLetterOrDigit(c) || c == '_' || c == '.').Take(35).ToArray());
 
             if (string.IsNullOrWhiteSpace(baseUsername))
                 baseUsername = "user";
@@ -263,7 +263,7 @@ public class AuthController : ControllerBase
         var response = new AuthResponseDto
         {
             Token = token,
-            ExpiresAt = DateTime.UtcNow.AddHours(double.Parse( _configuration["Jwt:ExpirationHours"] ?? "24")),
+            ExpiresAt = DateTime.UtcNow.AddHours(double.Parse(_configuration["Jwt:ExpirationHours"] ?? "24")),
             User = MapUserToDto(user, user.Profile)
         };
 
@@ -387,7 +387,6 @@ public class AuthController : ControllerBase
             return BadRequest(new { message = "Максимальний розмір фото — 5 МБ." });
         }
 
-        string? newFilePath = null;
         string? newAvatarUrl = null;
 
         if (dto.Avatar != null)
@@ -433,7 +432,7 @@ public class AuthController : ControllerBase
                 signature[2] == 0x4E &&
                 signature[3] == 0x47;
 
-            var webp = System.Text.Encoding.ASCII.GetString(signature, 0, 4) == "RIFF" 
+            var webp = System.Text.Encoding.ASCII.GetString(signature, 0, 4) == "RIFF"
                 && System.Text.Encoding.ASCII.GetString(signature, 8, 4) == "WEBP";
 
             var validImage = extension switch
@@ -448,31 +447,13 @@ public class AuthController : ControllerBase
                 return BadRequest(new { message = "Файл не відповідає формату зображення." });
         }
 
-        var previousAvatarUrl = user.Profile.AvatarUrl;
 
         try
         {
             if (dto.Avatar != null)
             {
-                var root = _environment.WebRootPath ?? Path.Combine( _environment.ContentRootPath, "wwwroot");
-
-                var folder = Path.Combine(root, "uploads", "avatars");
-
-                Directory.CreateDirectory(folder);
-
                 var extension = Path.GetExtension(dto.Avatar.FileName).ToLowerInvariant();
-
-                var fileName = $"{Guid.NewGuid():N}{extension}";
-
-                newFilePath = Path.Combine(folder, fileName);
-
-                await using (var stream = System.IO.File.Create(newFilePath))
-                {
-                    await dto.Avatar.CopyToAsync(stream);
-                }
-
-                newAvatarUrl = $"https://{Request.Host}" 
-                    + $"/uploads/avatars/{fileName}";
+                newAvatarUrl = await _storage.StageAsync(dto.Avatar, userId, extension, true);
             }
 
             user.Username = username;
@@ -488,46 +469,7 @@ public class AuthController : ControllerBase
         }
         catch
         {
-            if (newFilePath != null && System.IO.File.Exists(newFilePath))
-            {
-                try
-                {
-                    System.IO.File.Delete(newFilePath);
-                }
-                catch (IOException)
-                {
-                }
-            }
-
             return StatusCode(500, new { message = "Не вдалося зберегти профіль." });
-        }
-
-        if (newFilePath != null && !string.IsNullOrWhiteSpace(previousAvatarUrl))
-        {
-            var previousPath = new Uri(previousAvatarUrl, UriKind.RelativeOrAbsolute);
-
-            var relativePath = previousPath.IsAbsoluteUri ? previousPath.AbsolutePath : previousAvatarUrl;
-
-            const string prefix = "/uploads/avatars/";
-
-            if (relativePath.StartsWith(prefix, StringComparison.OrdinalIgnoreCase))
-            {
-                var oldFileName = Path.GetFileName(relativePath);
-
-                var oldPath = Path.Combine( _environment.WebRootPath ?? Path.Combine(_environment.ContentRootPath, "wwwroot"),
-                    "uploads",
-                    "avatars",
-                    oldFileName);
-
-                try
-                {
-                    if (System.IO.File.Exists(oldPath))
-                        System.IO.File.Delete(oldPath);
-                }
-                catch (IOException)
-                {
-                }
-            }
         }
 
         return Ok(new

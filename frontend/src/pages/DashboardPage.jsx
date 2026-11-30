@@ -1,3 +1,4 @@
+import { getImageUrl } from '../utils/imageUrl';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import '../css/Dashboard.css';
@@ -202,7 +203,7 @@ export default function DashboardPage({ user, onLogout, onUserStatsChanged }) {
         <aside className="sidebar-left">
           <div className="profile-card">
             <div className="profile-avatar">
-              {avatarUrl ? (<img src={avatarUrl} alt={username} />) : (<span>{username.charAt(0).toUpperCase()}</span>)}
+              {avatarUrl ? (<img src={getImageUrl(avatarUrl)} alt={username} />) : (<span>{username.charAt(0).toUpperCase()}</span>)}
             </div>
 
             <h2 className="profile-name">{username}</h2>
@@ -386,7 +387,7 @@ export default function DashboardPage({ user, onLogout, onUserStatsChanged }) {
         </div>) : dashboardData.recommendedClubs.length > 0 ? (<div className="clubs-grid">
           {dashboardData.recommendedClubs.slice(0, 3).map((club) => (<article key={club.id} className="club-card">
             {club.coverUrl && (<div className="club-card-image">
-              <img src={club.coverUrl} alt={club.name} />
+              <img src={getImageUrl(club.coverUrl)} alt={club.name} />
             </div>)}
 
             <div className="club-card-top">

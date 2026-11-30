@@ -18,19 +18,19 @@ namespace backend.Controllers;
 public class PostsController : ControllerBase
 {
     private readonly AppDBContext _context;
-    private readonly IWebHostEnvironment _environment;
+    private readonly FileStorageService _storage;
     private readonly IHubContext<ClubFeedHub> _hub;
     private readonly ClubRatingService _rating;
     private readonly GamificationService _gamification;
     private readonly NotificationDispatcher _notifications;
 
-    public PostsController(AppDBContext context, IHubContext<ClubFeedHub> hub, ClubRatingService rating, GamificationService gamification, IWebHostEnvironment environment, NotificationDispatcher notifications)
+    public PostsController(AppDBContext context, IHubContext<ClubFeedHub> hub, ClubRatingService rating, GamificationService gamification, FileStorageService storage, NotificationDispatcher notifications)
     {
         _context = context;
         _hub = hub;
         _rating = rating;
         _gamification = gamification;
-        _environment = environment;
+        _storage = storage;
         _notifications = notifications;
     }
 
@@ -131,16 +131,9 @@ public class PostsController : ControllerBase
             if (!valid) return BadRequest(new { message = "Вміст файлу не відповідає його формату." });
         }
 
-        var folder = Path.Combine(_environment.ContentRootPath, "wwwroot", "uploads", "posts");
-        Directory.CreateDirectory(folder);
-        var original = Path.GetFileNameWithoutExtension(file.FileName);
-        var safeName = new string(original.Where(c => char.IsAsciiLetterOrDigit(c) || c == '-' || c == '_').Take(50).ToArray());
-        if (string.IsNullOrEmpty(safeName)) safeName = "attachment";
-        var name = $"{Guid.NewGuid():N}_{safeName}{extension}";
-        var path = Path.Combine(folder, name);
-        await using (var output = new FileStream(path, FileMode.CreateNew))
-            await file.CopyToAsync(output);
-        return Ok(new { url = $"/uploads/posts/{name}", fileName = file.FileName });
+        var url = await _storage.StageAsync(file, userId, extension, false, clubId);
+        await _context.SaveChangesAsync();
+        return Ok(new { url, fileName = file.FileName });
     }
 
     [HttpPost]

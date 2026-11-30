@@ -1,0 +1,43 @@
+.club-interest-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 6px 0;
+}
+
+.club-interest-option {
+  padding: 10px 15px;
+  border: 1px solid #dfd4e8;
+  border-radius: 6px;
+  background: #f5f0f8;
+  color: #674780;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition:
+    background 0.15s ease,
+    border-color 0.15s ease,
+    color 0.15s ease;
+}
+
+.club-interest-option:hover:not(:disabled) {
+  background: #e9dff0;
+  border-color: #ad95c0;
+}
+
+.club-interest-option.selected {
+  background: #503564;
+  border-color: #503564;
+  color: #fff;
+}
+
+.club-interest-option:focus-visible {
+  outline: 2px solid #8965ad;
+  outline-offset: 2px;
+}
+
+.club-interest-option:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}

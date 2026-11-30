@@ -1,3 +1,4 @@
+import { getImageUrl } from '../utils/imageUrl';
 import React, { useEffect, useState } from 'react';
 import { getLeaderboard } from '../services/leaderboardService';
 import '../css/StatisticsPage.css';
@@ -17,7 +18,7 @@ const confetti = Array.from({ length: 110 }, (_, i) => ({
 function Avatar({ person, large = false }) {
     const initials = (person?.displayName || person?.username || '?').trim().charAt(0).toUpperCase();
     const className = `lb-avatar ${large ? 'lb-avatar-large' : ''}`;
-    return person?.avatarUrl ? (<img className={className} src={person.avatarUrl} alt={person.displayName || person.username || ''} />) : (<span className={`${className} lb-avatar-fallback`}>{initials}</span>);
+    return person?.avatarUrl ? (<img className={className} src={getImageUrl(person.avatarUrl)} alt={person.displayName || person.username || ''} />) : (<span className={`${className} lb-avatar-fallback`}>{initials}</span>);
 }
 function PodiumPlace({ person, place }) {
     return (<div className={`lb-place lb-place-${place} ${person?.isCurrentUser ? 'lb-place-mine' : ''}`}>

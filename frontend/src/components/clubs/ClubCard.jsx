@@ -1,3 +1,4 @@
+import { getImageUrl } from '../../utils/imageUrl';
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
@@ -15,7 +16,7 @@ export default function ClubCard({ club, recommended = false, onJoin, busy = fal
     <article className={`clubs-card clubs-card--rose`}>
       <Link to={`/clubs/${club.id}`} className="clubs-card-cover" aria-label={`Переглянути клуб ${club.name}`}>
         {club.coverUrl ? (
-          <img src={club.coverUrl} alt="" loading="lazy" />
+          <img src={getImageUrl(club.coverUrl)} alt="" loading="lazy" />
         ) : (
           <div className="clubs-card-cover-placeholder"><span>{initial}</span></div>
         )}

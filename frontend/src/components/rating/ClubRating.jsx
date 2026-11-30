@@ -1,3 +1,4 @@
+import { getImageUrl } from '../../utils/imageUrl';
 import React, { useCallback, useEffect, useState } from 'react';
 import { Crown, RefreshCw } from 'lucide-react';
 import { getClubRating } from '../../services/clubRatingService';
@@ -19,7 +20,7 @@ function Avatar({ member, large = false }) {
   return (
     <div className={`cr-avatar ${large ? 'cr-avatar-large' : ''}`}>
       {member.avatarUrl && !failed ? (
-        <img src={member.avatarUrl} alt={displayName(member)} onError={() => setFailed(true)} />
+        <img src={getImageUrl(member.avatarUrl)} alt={displayName(member)} onError={() => setFailed(true)} />
       ) : (
         <span>{initials}</span>
       )}

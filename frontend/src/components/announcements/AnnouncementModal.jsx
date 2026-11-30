@@ -1,3 +1,4 @@
+import { getImageUrl } from '../../utils/imageUrl';
 import React, { useEffect, useState } from 'react';
 import '../../css/ClubAnnouncements.css';
 import CustomSelect from '../CustomSelect';
@@ -127,7 +128,7 @@ export default function AnnouncementModal({ announcement, groupGoals = [], savin
 
           {form.imageUrl && (
             <img
-              className="ca-image-preview" src={form.imageUrl} alt="Попередній перегляд"
+              className="ca-image-preview" src={getImageUrl(form.imageUrl)} alt="Попередній перегляд"
               onError={event => { event.currentTarget.style.display = 'none'; }}
               onLoad={event => { event.currentTarget.style.display = 'block'; }}
             />

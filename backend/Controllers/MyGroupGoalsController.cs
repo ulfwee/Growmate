@@ -110,6 +110,7 @@ public class MyGroupGoalsController : ControllerBase
                 ClubName = club.Name,
                 t.ReviewCriteria,
                 t.RequiresAttachment,
+                t.RequiresReview,
                 IsCompleted = _db.GroupGoalTaskCompletions.Any(c => c.GroupGoalTaskId == t.Id && c.UserId == userId),
                 MySubmission = t.Submissions.Where(s => s.UserId == userId)
                     .OrderByDescending(s => s.SubmittedAt).ThenByDescending(s => s.Id)

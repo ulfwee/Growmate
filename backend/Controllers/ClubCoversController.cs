@@ -1,4 +1,7 @@
-﻿using Microsoft.AspNetCore.Authorization;
+﻿using System.Security.Claims;
+using backend.Data;
+using backend.Services;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using backend.DTOs.Clubs;
 
@@ -9,9 +12,10 @@ namespace backend.Controllers;
 [Authorize]
 public class ClubCoversController : ControllerBase
 {
-    private readonly IWebHostEnvironment _environment;
+    private readonly AppDBContext _context;
+    private readonly FileStorageService _storage;
 
-    public ClubCoversController(IWebHostEnvironment environment) => _environment = environment;
+    public ClubCoversController(AppDBContext context, FileStorageService storage) { _context = context; _storage = storage; }
 
     [HttpPost]
     [Consumes("multipart/form-data")]
@@ -40,17 +44,9 @@ public class ClubCoversController : ControllerBase
         if (await input.ReadAsync(header.AsMemory()) < 12 || !header.AsSpan().StartsWith(type.Signature) || (type.Ext == ".webp" && System.Text.Encoding.ASCII.GetString(header, 8, 4) != "WEBP"))
             return BadRequest(new { message = "Некоректний файл зображення." });
 
-        var root = _environment.WebRootPath ?? Path.Combine(_environment.ContentRootPath, "wwwroot");
-        var folder = Path.Combine(root, "uploads", "clubs");
-        Directory.CreateDirectory(folder);
-
-        var filename = $"{Guid.NewGuid():N}{type.Ext}";
-        var destination = Path.Combine(folder, filename);
-        input.Position = 0;
-
-        await using (var output = System.IO.File.Create(destination))
-            await input.CopyToAsync(output);
-
-        return Ok(new { url = $"{Request.Scheme}://{Request.Host}/uploads/clubs/{filename}" });
+        if (!long.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out var userId)) return Unauthorized();
+        var url = await _storage.StageAsync(file, userId, type.Ext, true);
+        await _context.SaveChangesAsync();
+        return Ok(new { url });
     }
 }

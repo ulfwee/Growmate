@@ -18,5 +18,7 @@ public class GroupGoalTaskInputDto
     [MaxLength(3000)]
     public string? ReviewCriteria { get; set; }
 
+    public bool RequiresReview { get; set; } = true;
+
     public bool RequiresAttachment { get; set; } = false;
 }

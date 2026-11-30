@@ -43,6 +43,7 @@ public class AppDBContext : DbContext
     public DbSet<Notification> Notifications => Set<Notification>();
     public DbSet<GroupGoalTaskSubmission> GroupGoalTaskSubmissions => Set<GroupGoalTaskSubmission>();
     public DbSet<TaskSubmissionAttachment> TaskSubmissionAttachments => Set<TaskSubmissionAttachment>();
+    public DbSet<UploadedFile> UploadedFiles => Set<UploadedFile>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -429,6 +430,7 @@ public class AppDBContext : DbContext
             entity.Property(x => x.DueDate).HasColumnName("due_date");
             entity.Property(e => e.ReviewCriteria).HasColumnName("review_criteria");
             entity.Property(e => e.RequiresAttachment).HasColumnName("requires_attachment").HasDefaultValue(false);
+            entity.Property(e => e.RequiresReview).HasColumnName("requires_review");
 
             entity.HasIndex(x => new { x.GroupGoalId, x.SortOrder });
         });
@@ -621,6 +623,19 @@ public class AppDBContext : DbContext
             entity.HasOne(e => e.Submission).WithMany(s => s.Attachments).HasForeignKey(e => e.SubmissionId).OnDelete(DeleteBehavior.Cascade);
 
             entity.HasIndex(e => e.SubmissionId).HasDatabaseName("ix_submission_attachments_submission");
+        });
+        modelBuilder.Entity<UploadedFile>(entity =>
+        {
+            entity.HasKey(e => e.Id);
+
+            entity.Property(e => e.Id).HasDefaultValueSql("gen_random_uuid()");
+            entity.Property(e => e.CreatedAt).HasDefaultValueSql("NOW()");
+            entity.Property(e => e.FileData).HasColumnType("bytea");
+
+            entity.HasIndex(e => e.UserId).HasDatabaseName("ix_uploaded_files_user_id");
+            entity.HasOne<Club>().WithMany().HasForeignKey(e => e.ClubId).OnDelete(DeleteBehavior.Cascade);
+
+            entity.HasOne(e => e.User).WithMany().HasForeignKey(e => e.UserId).OnDelete(DeleteBehavior.SetNull);
         });
     }
 }

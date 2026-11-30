@@ -1,3 +1,4 @@
+import { getImageUrl } from '../utils/imageUrl';
 import React, { useState } from 'react';
 import { NavLink, Link, useLocation } from 'react-router-dom';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
@@ -88,7 +89,7 @@ export default function Header({ user, onLogout }) {
             <div className="profile-trigger">
               <div className="user-avatar-wrapper">
                 {userAvatar ? (
-                  <img src={userAvatar} alt={username} className="user-avatar-img" />
+                  <img src={getImageUrl(userAvatar)} alt={username} className="user-avatar-img" />
                 ) : (
                   <div className="user-avatar-fallback"><FontAwesomeIcon icon={faUser} /></div>
                 )}

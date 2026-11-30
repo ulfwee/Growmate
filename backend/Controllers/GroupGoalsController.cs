@@ -203,8 +203,21 @@ public class GroupGoalsController : ControllerBase
             Unit = "tasks"
         };
 
-        _db.GroupGoals.Add(goal);
-        await _db.SaveChangesAsync();
+        await using (var transaction = await _db.Database.BeginTransactionAsync())
+        {
+            _db.GroupGoals.Add(goal);
+
+            _db.GroupGoalParticipants.Add(new GroupGoalParticipant
+            {
+                GroupGoal = goal,
+                UserId = userId,
+                Contribution = 0,
+                JoinedAt = DateTime.UtcNow
+            });
+
+            await _db.SaveChangesAsync();
+            await transaction.CommitAsync();
+        }
 
         await _notifications.ToClubAsync(clubId, "group_goal_created", "Нова групова ціль", $"У клубі створено групову ціль «{goal.Title}». Долучайся до її виконання!", $"/clubs/{clubId}/group-goals/{goal.Id}", excludeUserId: userId);
 

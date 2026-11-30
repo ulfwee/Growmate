@@ -70,6 +70,7 @@ public class GroupGoalTasksController : ControllerBase
             t.CreatedAt,
             t.ReviewCriteria,
             t.RequiresAttachment,
+            t.RequiresReview,
 
             IsCompleted = joined && _db.GroupGoalTaskCompletions.Any(c => c.GroupGoalTaskId == t.Id && c.UserId == userId),
 
@@ -138,7 +139,8 @@ public class GroupGoalTasksController : ControllerBase
             SortOrder = dto.SortOrder,
             DueDate = dueDate,
             ReviewCriteria = dto.ReviewCriteria?.Trim(),
-            RequiresAttachment = dto.RequiresAttachment
+            RequiresAttachment = dto.RequiresAttachment,
+            RequiresReview = dto.RequiresReview
         };
 
         _db.GroupGoalTasks.Add(task);
@@ -155,7 +157,8 @@ public class GroupGoalTasksController : ControllerBase
             task.DueDate,
             task.CreatedAt,
             task.ReviewCriteria,
-            task.RequiresAttachment
+            task.RequiresAttachment,
+            task.RequiresReview
         });
     }
 
@@ -200,6 +203,7 @@ public class GroupGoalTasksController : ControllerBase
         task.DueDate = dueDate;
         task.ReviewCriteria = dto.ReviewCriteria?.Trim();
         task.RequiresAttachment = dto.RequiresAttachment;
+        task.RequiresReview = dto.RequiresReview;
 
         await _db.SaveChangesAsync();
 
@@ -212,7 +216,8 @@ public class GroupGoalTasksController : ControllerBase
             task.SortOrder,
             task.DueDate,
             task.ReviewCriteria,
-            task.RequiresAttachment
+            task.RequiresAttachment,
+            task.RequiresReview
         });
     }
 

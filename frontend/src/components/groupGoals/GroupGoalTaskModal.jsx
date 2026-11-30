@@ -6,6 +6,7 @@ export default function GroupGoalTaskModal({ task, goal, saving, onSave, onClose
     const [description, setDescription] = useState(task?.description ?? '');
     const [dueDate, setDueDate] = useState(task?.dueDate?.slice(0, 10) ?? '');
     const [reviewCriteria, setReviewCriteria] = useState(task?.reviewCriteria ?? '');
+    const [requiresReview, setRequiresReview] = useState(task?.requiresReview ?? true);
     const [requiresAttachment, setRequiresAttachment] = useState(Boolean(task?.requiresAttachment));
     const [error, setError] = useState('');
 
@@ -39,7 +40,7 @@ export default function GroupGoalTaskModal({ task, goal, saving, onSave, onClose
             await onSave({
                 title: title.trim(), description: description.trim() || null,
                 dueDate, sortOrder: task?.sortOrder ?? 0,
-                reviewCriteria: reviewCriteria.trim() || null, requiresAttachment,
+                reviewCriteria: reviewCriteria.trim() || null, requiresAttachment, requiresReview,
             });
         } catch (err) {
             setError(err.message || 'Не вдалося зберегти завдання.');
@@ -75,8 +76,13 @@ export default function GroupGoalTaskModal({ task, goal, saving, onSave, onClose
                         <input type="date" value={dueDate} min={goal?.startDate?.slice(0, 10)} max={goal?.endDate?.slice(0, 10)} onChange={event => setDueDate(event.target.value)} required />
                     </label>
 
+                    <label className="ggtm-checkbox">
+                        <input type="checkbox" checked={requiresReview} onChange={event => setRequiresReview(event.target.checked)} />
+                        <span>Потрібна перевірка звіту власником або модератором</span>
+                    </label>
+                    <p>{requiresReview ? 'XP нараховується після схвалення звіту.' : 'Звіт завершує завдання автоматично (5 XP).'}</p>
                     <label className="ggtm-field">
-                        <span className="ggtm-field-label">Критерії оцінювання</span>
+                        <span className="ggtm-field-label">{requiresReview ? 'Критерії оцінювання' : 'Критерії виконання'}</span>
                         <textarea value={reviewCriteria} onChange={event => setReviewCriteria(event.target.value)} maxLength={3000} rows={3} placeholder="За якими критеріями перевіряти роботу?" />
                     </label>
                     <label className="ggtm-checkbox">

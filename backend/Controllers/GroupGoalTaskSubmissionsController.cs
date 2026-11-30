@@ -86,12 +86,12 @@ public class GroupGoalTaskSubmissionsController : ControllerBase
             await Submissions(clubId, goalId).AnyAsync(s => s.GroupGoalTaskId == taskId && s.UserId == userId && (s.Status == "pending" || s.Status == "approved")))
             return Conflict(new { message = "Завдання вже виконано або очікує перевірки." });
         var managers = await Managers(clubId).Where(m => m.UserId != userId).Select(m => m.UserId).Distinct().ToListAsync();
-        if (managers.Count == 0) return Conflict(new { message = "Немає іншого уповноваженого учасника для перевірки." });
         var submission = new GroupGoalTaskSubmission
         {
             GroupGoalTaskId = taskId,
             UserId = userId,
             ReportText = dto.ReportText.Trim(),
+            Status = task.RequiresReview ? "pending" : "approved",
             EvidenceUrl = string.IsNullOrEmpty(evidence) ? null : evidence
         };
         foreach (var file in files)
@@ -116,10 +116,34 @@ public class GroupGoalTaskSubmissionsController : ControllerBase
             submission.Attachments.Add(attachment);
         }
         _db.GroupGoalTaskSubmissions.Add(submission);
-        try { await _db.SaveChangesAsync(); }
-        catch (DbUpdateException ex) when (ex.InnerException is PostgresException pg && pg.SqlState == PostgresErrorCodes.UniqueViolation)
-        { return Conflict(new { message = "Звіт уже існує." }); }
-        foreach (var manager in managers)
+        await using (var transaction = await _db.Database.BeginTransactionAsync())
+        {
+            try
+            {
+                await _db.SaveChangesAsync();
+                if (!task.RequiresReview)
+                {
+                    _db.GroupGoalTaskCompletions.Add(new GroupGoalTaskCompletion
+                    {
+                        GroupGoalTaskId = taskId,
+                        UserId = userId
+                    });
+                    await _db.SaveChangesAsync();
+                    await _rating.AwardGroupTaskAsync(clubId, userId, taskId);
+                    await _gamification.AwardXpOnceAsync(userId, 5, $"group_task:{clubId}:{taskId}");
+                    await _gamification.RegisterActivityAsync(userId);
+                }
+                await transaction.CommitAsync();
+            }
+            catch (DbUpdateException ex) when (ex.InnerException is PostgresException pg && pg.SqlState == PostgresErrorCodes.UniqueViolation)
+            {
+                _gamification.ClearPendingNotifications();
+                return Conflict(new { message = "Звіт або відмітка виконання вже існує." });
+            }
+            catch { _gamification.ClearPendingNotifications(); throw; }
+        }
+        await _gamification.PublishPendingNotificationsAsync();
+        foreach (var manager in task.RequiresReview ? managers : new List<long>())
             await _notifications.ToUserAsync(manager, "task_submission", "Новий звіт на перевірку", $"Надіслано звіт для завдання «{task.Title}».", $"/clubs/{clubId}/group-goals/{goalId}");
         return Ok(await Project(Submissions(clubId, goalId).Where(s => s.Id == submission.Id)).SingleAsync());
     }
@@ -153,7 +177,7 @@ public class GroupGoalTaskSubmissionsController : ControllerBase
     {
         if (UserId is not long userId) return Unauthorized();
         if (!await IsManager(clubId, userId)) return Forbid();
-        return Ok(await Project(_db.GroupGoalTaskSubmissions.AsNoTracking().Where(s => s.Status == "pending" &&
+        return Ok(await Project(_db.GroupGoalTaskSubmissions.AsNoTracking().Where(s => s.Status == "pending" && s.UserId != userId &&
             _db.GroupGoals.Any(g => g.Id == s.GroupGoalTask.GroupGoalId && g.ClubId == clubId)).OrderBy(s => s.SubmittedAt)).ToListAsync());
     }
 

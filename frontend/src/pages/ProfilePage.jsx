@@ -1,3 +1,4 @@
+import { getImageUrl } from '../utils/imageUrl';
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useToast } from '../components/ToastProvider';
@@ -187,7 +188,7 @@ export default function ProfilePage({ user, onUserUpdated, onLogout }) {
 
             <div className="gm-profile-user">
                 <div className="gm-profile-avatar">
-                    {user?.avatarUrl ? (<img src={user.avatarUrl} alt="Аватар користувача" />) : (<FontAwesomeIcon icon={faUser} />)}
+                    {user?.avatarUrl ? (<img src={getImageUrl(user.avatarUrl)} alt="Аватар користувача" />) : (<FontAwesomeIcon icon={faUser} />)}
                 </div>
 
                 <div className="gm-profile-identity-text">
@@ -299,7 +300,7 @@ export default function ProfilePage({ user, onUserUpdated, onLogout }) {
 
                         <div className="gm-avatar-upload gm-profile-wide">
                             <div className="gm-avatar-upload-preview">
-                                {avatarPreview || user?.avatarUrl ? (<img src={avatarPreview || user.avatarUrl} alt="Фото профілю" />) : (<FontAwesomeIcon icon={faUser} />)}
+                                {avatarPreview || user?.avatarUrl ? (<img src={getImageUrl(avatarPreview || user.avatarUrl)} alt="Фото профілю" />) : (<FontAwesomeIcon icon={faUser} />)}
                             </div>
 
                             <div className="gm-avatar-upload-content">

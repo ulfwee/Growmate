@@ -1,3 +1,4 @@
+import { getImageUrl } from '../../utils/imageUrl';
 import React from 'react';
 import AdminTable from '../../components/admin/AdminTable';
 import { getAdminUsers, deleteAdminUser } from '../../services/adminService';
@@ -12,7 +13,7 @@ const columns = [
             <div className="admin-user-cell">
                 <div className="admin-user-avatar">
                     {user.avatarUrl ? (
-                        <img src={user.avatarUrl} alt="" />
+                        <img src={getImageUrl(user.avatarUrl)} alt="" />
                     ) : (
                         user.username?.charAt(0).toUpperCase()
                     )}

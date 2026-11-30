@@ -26,5 +26,7 @@ public class GroupGoalTask
     [Column("requires_attachment")]
     public bool RequiresAttachment { get; set; } = false;
 
+    public bool RequiresReview { get; set; } = true;
+
     public ICollection<GroupGoalTaskSubmission> Submissions { get; set; } = new List<GroupGoalTaskSubmission>();
 }

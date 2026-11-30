@@ -1,3 +1,4 @@
+import StoredPostAttachment from './StoredPostAttachment';
 import React, { useEffect, useRef, useState } from 'react';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faEllipsis, faPen, faTrash, faPaperclip } from '@fortawesome/free-solid-svg-icons';
@@ -176,13 +177,7 @@ export default function PostCard({ post, userId, onRefresh, refreshVersion }) {
                 <p className="feed-post-text">{post.content}</p>
             )}
 
-            {post.imageUrl && (isImageAttachment(post.imageUrl) ? (
-                <img className="feed-post-image" src={attachmentUrl(post.imageUrl)} alt="Зображення до допису" loading="lazy" />
-            ) : (
-                <a className="feed-post-file" href={attachmentUrl(post.imageUrl)} target="_blank" rel="noopener noreferrer" download>
-                    <FontAwesomeIcon icon={faPaperclip} /> <span>{attachmentLabel(post.imageUrl)}</span>
-                </a>
-            ))}
+            {post.imageUrl && <StoredPostAttachment path={post.imageUrl} />}
 
             <div className="feed-actions">
                 <button type="button" className={`feed-like-button ${isLiked ? 'liked' : ''}`} disabled={busy} onClick={handleLike} aria-label={isLiked ? 'Прибрати вподобання' : 'Вподобати'} aria-pressed={isLiked}>

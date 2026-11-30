@@ -16,6 +16,7 @@ builder.Services.AddDbContext<AppDBContext>(options =>
 
 builder.Services.AddControllers();
 builder.Services.AddScoped<GamificationService>();
+builder.Services.AddScoped<FileStorageService>();
 builder.Services.AddScoped<NotificationService>();
 builder.Services.AddScoped<ClubRecommendationService>();
 builder.Services.AddScoped<GoalProgressService>();
@@ -33,7 +34,7 @@ builder.Services.AddSwaggerGen(c =>
 
     c.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
     {
-        Description = "JWT Authorization header using the Bearer scheme. Введіть 'Bearer' [пробіл] і потім ваш токен.\r\n\r\nПриклад: \"Bearer eyJhbGciOiJIUzI1NiIsIn...\"",
+        Description = "JWT Authorization header using the Bearer scheme.",
         Name = "Authorization",
         In = ParameterLocation.Header,
         Type = SecuritySchemeType.Http,
@@ -103,7 +104,7 @@ var frontendUrl = builder.Configuration["FrontendUrl"];
 
 var allowedOrigins = new List<string>
 {
-    "http://localhost:5173"
+    "http://localhost:5174"
 };
 
 if (!string.IsNullOrWhiteSpace(frontendUrl))

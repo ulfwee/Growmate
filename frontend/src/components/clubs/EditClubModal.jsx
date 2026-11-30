@@ -3,6 +3,8 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faXmark, faPen, faLock, faGlobe } from '@fortawesome/free-solid-svg-icons';
 import ClubCoverField from './ClubCoverField';
 import CustomSelect from '../../components/CustomSelect';
+import ClubInterestsField from './ClubInterestsField';
+
 import '../../css/ClubFormPolish.css';
 
 export default function EditClubModal({ club, categories = [], interestIds = [], onClose, onSave, saving = false, error = '' }) {
@@ -81,6 +83,12 @@ export default function EditClubModal({ club, categories = [], interestIds = [],
               <CustomSelect value={form.categoryId} onChange={value => set('categoryId', value)} options={categoryOptions} placeholder="Оберіть категорію" disabled={saving} />
             </div>
           </div>
+
+          <ClubInterestsField
+            value={form.interestIds}
+            onChange={ids => set('interestIds', ids)}
+            disabled={saving}
+          />
 
           <ClubCoverField value={form.coverUrl} onChange={url => set('coverUrl', url)} onUploadingChange={setUploadingCover} onError={setCoverError} />
           {coverError && <p className="clubs-form-error" role="alert">{coverError}</p>}

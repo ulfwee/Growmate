@@ -30,6 +30,7 @@ export default function TaskSubmissionModal({ clubId, goalId, task, onClose, onS
 
     return <div className="gm-review-overlay"><section className="gm-review-modal" role="dialog" aria-modal="true" aria-label="Здати завдання">
         <h2>Здати завдання</h2><p>{task.title}</p>
+        <p className="gm-review-note">{task.requiresReview !== false ? "Звіт перевірить інший уповноважений учасник. Якщо такого учасника немає, звіт залишиться на перевірці." : "Завдання буде завершено одразу після надсилання звіту (5 XP)."}</p>
         {task.reviewCriteria && <div className="gm-review-note"><strong>Критерії виконання</strong><p>{task.reviewCriteria}</p></div>}
         <form onSubmit={handleSubmit}>
             <label>Опис виконаної роботи *<textarea required maxLength={5000} rows={5} value={reportText} onChange={e => setReportText(e.target.value)} /></label>
@@ -37,7 +38,7 @@ export default function TaskSubmissionModal({ clubId, goalId, task, onClose, onS
             <label>Докази виконання {task.requiresAttachment ? '*' : ''}<input type="file" multiple accept="image/jpeg,image/png,application/pdf" onChange={e => setAttachments(Array.from(e.target.files))} /></label>
             {attachments.map((f, i) => <div key={i} className="gm-review-file">{f.name}</div>)}
             {error && <p role="alert" className="gm-review-error">{error}</p>}
-            <div className="gm-review-actions"><button type="button" disabled={busy} onClick={onClose}>Скасувати</button><button className="gm-review-primary" disabled={busy}>{busy ? 'Надсилання…' : 'Надіслати на перевірку'}</button></div>
+            <div className="gm-review-actions"><button type="button" disabled={busy} onClick={onClose}>Скасувати</button><button className="gm-review-primary" disabled={busy}>{busy ? 'Надсилання…' : task.requiresReview !== false ? 'Надіслати на перевірку' : 'Завершити завдання'}</button></div>
         </form>
     </section></div>;
 }

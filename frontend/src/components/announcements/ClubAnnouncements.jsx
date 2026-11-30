@@ -271,7 +271,7 @@ export default function ClubAnnouncements({ clubId, canManage = false, isMember 
                   <div className="ca-author">
                     <div className="ca-avatar">
                       {item.authorAvatarUrl
-                        ? <img src={item.authorAvatarUrl} alt="" />
+                        ? <img src={getImageUrl(item.authorAvatarUrl)} alt="" />
                         : (item.authorName || '?').slice(0, 1).toUpperCase()}
                     </div>
                     <div className="ca-author-meta">

@@ -3,6 +3,7 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faXmark, faUsers, faLock, faGlobe, faImage } from '@fortawesome/free-solid-svg-icons';
 import ClubCoverField from './ClubCoverField';
 import CustomSelect from '../../components/CustomSelect';
+import ClubInterestsField from './ClubInterestsField';
 import '../../css/ClubFormPolish.css';
 
 const empty = { name: '', description: '', categoryId: '', coverUrl: '', visibility: 'public', rules: '' };
@@ -77,6 +78,11 @@ export default function CreateClubModal({ categories = [], onClose, onCreate, sa
                   options={categories.map(category => ({ value: category.id, label: category.name }))}
                 />
               </span>
+              <ClubInterestsField
+                  value={form.interestIds}
+                  onChange={ids => set('interestIds', ids)}
+                  disabled={saving}
+                />
             </label>
           </div>
 

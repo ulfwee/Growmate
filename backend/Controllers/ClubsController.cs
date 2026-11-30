@@ -18,15 +18,15 @@ public class ClubsController : ControllerBase
     private readonly ClubRecommendationService _recommendationService;
     private readonly GamificationService _gamification;
     private readonly ClubRatingService _rating;
-    private readonly IWebHostEnvironment _environment;
+    private readonly FileStorageService _storage;
     private readonly NotificationDispatcher _notifications;
-    public ClubsController(AppDBContext context, ClubRecommendationService recommendationService, GamificationService gamification, ClubRatingService rating, IWebHostEnvironment environment, NotificationDispatcher notifications)
+    public ClubsController(AppDBContext context, ClubRecommendationService recommendationService, GamificationService gamification, ClubRatingService rating, FileStorageService storage, NotificationDispatcher notifications)
     {
         _context = context;
         _recommendationService = recommendationService;
         _gamification = gamification;
         _rating = rating;
-        _environment = environment;
+        _storage = storage;
         _notifications = notifications;
     }
     #region Methods
@@ -812,23 +812,8 @@ public class ClubsController : ControllerBase
         if (!valid)
             return BadRequest(new { message = "Вміст файлу не відповідає його формату." });
 
-        var root = _environment.WebRootPath ?? Path.Combine(_environment.ContentRootPath, "wwwroot");
-
-        var folder = Path.Combine(root, "uploads", "clubs", clubId.ToString());
-
-        Directory.CreateDirectory(folder);
-
-        var fileName = $"{Guid.NewGuid():N}{extension}";
-        var fullPath = Path.Combine(folder, fileName);
-
-        await using (var output = System.IO.File.Create(fullPath))
-        {
-            await file.CopyToAsync(output);
-        }
-
-        return Ok(new
-        {
-            url = $"/uploads/clubs/{clubId}/{fileName}"
-        });
+        var url = await _storage.StageAsync(file, userId, extension, true);
+        await _context.SaveChangesAsync();
+        return Ok(new { url });
     }
 }

@@ -66,7 +66,7 @@ export async function uploadClubImage(clubId, file) {
   formData.append('file', file);
 
   const response = await fetch(
-    `/api/Clubs/${clubId}/images`,
+    `${API}/clubs/${clubId}/images`,
     {
       method: 'POST',
       headers: {
@@ -88,3 +88,5 @@ export async function uploadClubImage(clubId, file) {
 
   return data.url;
 }
+
+export const getInterests = () => request('/interests');

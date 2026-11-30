@@ -304,6 +304,7 @@ export default function GroupGoalDetailsPage({ user, onUserStatsChanged, }) {
                                 </div>
 
                                 {task.description && (<p>{task.description}</p>)}
+                                <p>{task.requiresReview !== false ? "Потрібна перевірка звіту" : "Самостійне підтвердження"}</p>
                                 {task.reviewCriteria && <p><strong>Критерії:</strong> {task.reviewCriteria}</p>}
                                 {task.requiresAttachment && <p>Необхідно прикріпити файл.</p>}
                                 <TaskSubmissionStatus task={task} canSubmit={isParticipant && !isClosed} onSubmit={setSelectedTask} />
