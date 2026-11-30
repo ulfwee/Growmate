@@ -36,12 +36,18 @@ public class ClubsController : ControllerBase
         return long.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
     }
 
-    private async Task<bool> ValidateInterestIdsAsync(List<long> interestIds)
+    private async Task<bool> ValidateInterestIdsAsync(List<long>? interestIds)
     {
-        var ids = interestIds.Distinct().ToList();
-        if (!ids.Any()) return true;
+        if (interestIds == null || interestIds.Count == 0)
+            return false;
 
-        int existingCount = await _context.Interests.CountAsync(i => ids.Contains(i.Id));
+        var ids = interestIds.Distinct().ToList();
+
+        if (ids.Any(id => id <= 0))
+            return false;
+
+        int existingCount = await _context.Interests
+            .CountAsync(i => ids.Contains(i.Id));
 
         return existingCount == ids.Count;
     }

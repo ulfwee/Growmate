@@ -21,5 +21,7 @@ public class UpdateClubDto
 
     public string? Rules { get; set; }
 
+    [Required]
+    [MinLength(1, ErrorMessage = "Оберіть хоча б один інтерес клубу.")]
     public List<long> InterestIds { get; set; } = new();
 }

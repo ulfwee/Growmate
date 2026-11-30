@@ -1,31 +1,83 @@
 import React, { useEffect, useState } from 'react';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faXmark, faUsers, faLock, faGlobe, faImage } from '@fortawesome/free-solid-svg-icons';
+import {
+  faXmark,
+  faUsers,
+  faLock,
+  faGlobe,
+} from '@fortawesome/free-solid-svg-icons';
+
 import ClubCoverField from './ClubCoverField';
 import CustomSelect from '../../components/CustomSelect';
 import ClubInterestsField from './ClubInterestsField';
+
 import '../../css/ClubFormPolish.css';
 
-const empty = { name: '', description: '', categoryId: '', coverUrl: '', visibility: 'public', rules: '' };
+export default function CreateClubModal({
+  categories = [],
+  onClose,
+  onCreate,
+  saving = false,
+  error = '',
+}) {
+  const [form, setForm] = useState({
+    name: '',
+    description: '',
+    categoryId: '',
+    coverUrl: '',
+    visibility: 'public',
+    rules: '',
+    interestIds: [],
+  });
 
-export default function CreateClubModal({ categories = [], onClose, onCreate, saving = false, error = '' }) {
-  const [form, setForm] = useState(empty);
   const [uploadingCover, setUploadingCover] = useState(false);
   const [coverError, setCoverError] = useState('');
-  const set = (key, value) => setForm(old => ({ ...old, [key]: value }));
+  const [validationError, setValidationError] = useState('');
+
+  const set = (key, value) => {
+    setForm(old => ({ ...old, [key]: value }));
+    setValidationError('');
+  };
 
   useEffect(() => {
     const handler = event => {
-      if (event.key === 'Escape' && !saving) onClose();
+      if (event.key === 'Escape' && !saving) {
+        onClose();
+      }
     };
+
     document.addEventListener('keydown', handler);
-    return () => document.removeEventListener('keydown', handler);
+
+    return () => {
+      document.removeEventListener('keydown', handler);
+    };
   }, [onClose, saving]);
+
+  const categoryOptions = categories.map(category => ({
+    value: String(category.id),
+    label: category.name,
+  }));
 
   const submit = event => {
     event.preventDefault();
-    if (uploadingCover) return;
-    if (!form.name.trim() || !form.description.trim() || !form.categoryId) return;
+
+    setValidationError('');
+
+    if (saving || uploadingCover) return;
+
+    if (
+      form.name.trim().length < 3 ||
+      !form.description.trim() ||
+      !form.categoryId
+    ) {
+      setValidationError("Заповніть усі обов'язкові поля. Назва має містити щонайменше 3 символи.");
+      return;
+    }
+
+    if (form.interestIds.length === 0) {
+      setValidationError('Оберіть хоча б один інтерес клубу.');
+      return;
+    }
 
     onCreate({
       name: form.name.trim(),
@@ -34,84 +86,194 @@ export default function CreateClubModal({ categories = [], onClose, onCreate, sa
       coverUrl: form.coverUrl.trim() || null,
       visibility: form.visibility,
       rules: form.rules.trim() || null,
-      interestIds: [],
+      interestIds: form.interestIds.map(Number),
     });
   };
 
   return (
-    <div className="clubs-modal-backdrop" onMouseDown={event => {
-      if (event.target === event.currentTarget && !saving) onClose();
-    }}>
-      <section className="clubs-modal gm-form-modal" role="dialog" aria-modal="true" aria-labelledby="create-club-title">
+    <div
+      className="clubs-modal-backdrop"
+      onMouseDown={event => {
+        if (event.target === event.currentTarget && !saving) {
+          onClose();
+        }
+      }}
+    >
+      <section
+        className="clubs-modal gm-form-modal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="create-club-title"
+      >
         <header className="gm-form-head">
-          <div className="gm-form-head-icon"><FontAwesomeIcon icon={faUsers} /></div>
+          <div className="gm-form-head-icon">
+            <FontAwesomeIcon icon={faUsers} />
+          </div>
+
           <div>
             <h2 id="create-club-title">Створити клуб</h2>
             <p>Започаткуйте спільноту людей зі спільними інтересами.</p>
           </div>
-          <button className="clubs-icon-button" type="button" disabled={saving} onClick={onClose} aria-label="Закрити">
+
+          <button
+            type="button"
+            className="clubs-icon-button"
+            disabled={saving}
+            onClick={onClose}
+            aria-label="Закрити"
+          >
             <FontAwesomeIcon icon={faXmark} />
           </button>
         </header>
 
         <form className="gm-form-body" onSubmit={submit}>
-          <div className="gm-form-section-label">Основна інформація</div>
+          <div className="gm-form-section-label">
+            Основна інформація
+          </div>
 
           <label className="gm-form-field">
-            <span className="gm-field-label">Назва клубу <span className="gm-required">*</span></span>
-            <input required minLength={3} maxLength={150} value={form.name} onChange={event => set('name', event.target.value)} placeholder="Наприклад, Frontend Together" />
+            <span className="gm-field-label">
+              Назва клубу <span className="gm-required">*</span>
+            </span>
+
+            <input
+              required
+              minLength={3}
+              maxLength={150}
+              placeholder="Наприклад, Frontend Together"
+              value={form.name}
+              onChange={event => set('name', event.target.value)}
+            />
           </label>
 
           <label className="gm-form-field">
-            <span className="gm-field-label">Опис клубу <span className="gm-required">*</span></span>
-            <textarea required rows={3} value={form.description} onChange={event => set('description', event.target.value)} placeholder="Розкажіть, чим займається ваша спільнота" />
+            <span className="gm-field-label">
+              Опис клубу <span className="gm-required">*</span>
+            </span>
+
+            <textarea
+              required
+              rows={3}
+              placeholder="Розкажіть, чим займається ваша спільнота"
+              value={form.description}
+              onChange={event => set('description', event.target.value)}
+            />
           </label>
 
           <div className="gm-form-grid">
-            <label className="gm-form-field">
-              <span className="gm-field-label">Категорія <span className="gm-required">*</span></span>
-              <span className="gm-select-wrap">
-                <CustomSelect
-                  value={form.categoryId}
-                  onChange={value => setForm(previous => ({ ...previous, categoryId: value }))}
-                  placeholder="Оберіть категорію"
-                  options={categories.map(category => ({ value: category.id, label: category.name }))}
-                />
+            <div className="gm-form-field">
+              <span className="gm-field-label">
+                Категорія <span className="gm-required">*</span>
               </span>
-              <ClubInterestsField
-                  value={form.interestIds}
-                  onChange={ids => set('interestIds', ids)}
-                  disabled={saving}
-                />
-            </label>
+
+              <CustomSelect
+                value={form.categoryId}
+                onChange={value => set('categoryId', value)}
+                options={categoryOptions}
+                placeholder="Оберіть категорію"
+                disabled={saving}
+              />
+            </div>
           </div>
 
-          <ClubCoverField value={form.coverUrl} onChange={url => set('coverUrl', url)} onUploadingChange={setUploadingCover} onError={setCoverError} />
-          {coverError && <p className="clubs-form-error" role="alert">{coverError}</p>}
+          <ClubInterestsField
+            value={form.interestIds}
+            onChange={ids => set('interestIds', ids)}
+            disabled={saving}
+          />
 
-          <div className="gm-form-section-label">Доступ до клубу</div>
+          <ClubCoverField
+            value={form.coverUrl}
+            onChange={url => set('coverUrl', url)}
+            onUploadingChange={setUploadingCover}
+            onError={setCoverError}
+          />
+
+          {coverError && (
+            <p className="clubs-form-error" role="alert">
+              {coverError}
+            </p>
+          )}
+
+          <div className="gm-form-section-label">
+            Доступ до клубу
+          </div>
+
           <div className="gm-visibility-grid">
-            <label className={form.visibility === 'public' ? 'chosen' : ''}>
-              <input type="radio" name="create-visibility" checked={form.visibility === 'public'} onChange={() => set('visibility', 'public')} />
+            <label
+              className={form.visibility === 'public' ? 'chosen' : ''}
+            >
+              <input
+                type="radio"
+                name="create-visibility"
+                checked={form.visibility === 'public'}
+                onChange={() => set('visibility', 'public')}
+              />
+
               <FontAwesomeIcon icon={faGlobe} />
-              <span><strong>Публічний</strong><small>Можна приєднатися одразу</small></span>
+
+              <span>
+                <strong>Публічний</strong>
+                <small>Можна приєднатися одразу</small>
+              </span>
             </label>
-            <label className={form.visibility === 'private' ? 'chosen' : ''}>
-              <input type="radio" name="create-visibility" checked={form.visibility === 'private'} onChange={() => set('visibility', 'private')} />
+
+            <label
+              className={form.visibility === 'private' ? 'chosen' : ''}
+            >
+              <input
+                type="radio"
+                name="create-visibility"
+                checked={form.visibility === 'private'}
+                onChange={() => set('visibility', 'private')}
+              />
+
               <FontAwesomeIcon icon={faLock} />
-              <span><strong>Приватний</strong><small>Вступ після схвалення заявки</small></span>
+
+              <span>
+                <strong>Приватний</strong>
+                <small>Вступ після схвалення заявки</small>
+              </span>
             </label>
           </div>
 
           <label className="gm-form-field">
-            <span className="gm-field-label">Правила спільноти <span className="gm-optional">необов'язково</span></span>
-            <textarea rows={3} value={form.rules} onChange={event => set('rules', event.target.value)} placeholder="Наприклад, поважайте інших учасників..." />
+            <span className="gm-field-label">
+              Правила спільноти{' '}
+              <span className="gm-optional">
+                необов'язково
+              </span>
+            </span>
+
+            <textarea
+              rows={3}
+              placeholder="Наприклад, поважайте інших учасників..."
+              value={form.rules}
+              onChange={event => set('rules', event.target.value)}
+            />
           </label>
 
-          {error && <p className="clubs-form-error" role="alert">{error}</p>}
+          {(validationError || error) && (
+            <p className="clubs-form-error" role="alert">
+              {validationError || error}
+            </p>
+          )}
+
           <footer className="gm-form-footer">
-            <button type="button" className="clubs-button-secondary" disabled={saving} onClick={onClose}>Скасувати</button>
-            <button type="submit" className="clubs-button-primary" disabled={saving || uploadingCover || !categories.length}>
+            <button
+              type="button"
+              className="clubs-button-secondary"
+              disabled={saving}
+              onClick={onClose}
+            >
+              Скасувати
+            </button>
+
+            <button
+              type="submit"
+              className="clubs-button-primary"
+              disabled={saving || uploadingCover || !categories.length}
+            >
               {saving ? 'Створення...' : 'Створити клуб'}
             </button>
           </footer>
